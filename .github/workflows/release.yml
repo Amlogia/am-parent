@@ -1,0 +1,143 @@
+name: Release to GitHub Packages
+
+on:
+  release:
+    types: [published]
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      packages: write
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Set up JDK 25
+        uses: actions/setup-java@v4
+        with:
+          java-version: '25'
+          distribution: 'temurin'
+          cache: 'maven'
+
+      - name: Configure Git
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+
+      - name: Determine release version
+        id: extract_version
+        run: |
+          # Get the release tag
+          TAG_NAME="${{ github.event.release.tag_name }}"
+          
+          # Check if tag has a version number (not just 'auto' or 'latest')
+          if [[ "$TAG_NAME" =~ ^v?[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            # User provided explicit version - use it
+            VERSION="${TAG_NAME#v}"
+            echo "Using explicit version from tag: $VERSION"
+          else
+            # Auto-generate version from last release
+            echo "Auto-generating version from last release..."
+            
+            # Get the latest release tag (excluding current one)
+            LATEST_TAG=$(git tag --list 'v*' --sort=-version:refname | grep -E '^v[0-9]+\.[0-9]+\.[0-9]+$' | head -n 1)
+            
+            if [ -z "$LATEST_TAG" ]; then
+              # No previous release found, start with 1.0.0
+              VERSION="1.0.0"
+              echo "No previous release found. Starting with version: $VERSION"
+            else
+              # Parse the latest version
+              LATEST_VERSION="${LATEST_TAG#v}"
+              echo "Latest release version: $LATEST_VERSION"
+              
+              # Parse version components
+              IFS='.' read -ra VERSION_PARTS <<< "$LATEST_VERSION"
+              MAJOR="${VERSION_PARTS[0]}"
+              MINOR="${VERSION_PARTS[1]}"
+              PATCH="${VERSION_PARTS[2]}"
+              
+              # Check release title/body for version hints
+              RELEASE_TITLE="${{ github.event.release.name }}"
+              RELEASE_BODY="${{ github.event.release.body }}"
+              
+              if [[ "$RELEASE_TITLE" == *"major"* ]] || [[ "$RELEASE_BODY" == *"[major]"* ]] || [[ "$RELEASE_BODY" == *"BREAKING"* ]]; then
+                # Major version bump
+                MAJOR=$((MAJOR + 1))
+                MINOR=0
+                PATCH=0
+                echo "Detected MAJOR version bump"
+              elif [[ "$RELEASE_TITLE" == *"minor"* ]] || [[ "$RELEASE_BODY" == *"[minor]"* ]] || [[ "$RELEASE_BODY" == *"feature"* ]]; then
+                # Minor version bump
+                MINOR=$((MINOR + 1))
+                PATCH=0
+                echo "Detected MINOR version bump"
+              else
+                # Default: Patch version bump
+                PATCH=$((PATCH + 1))
+                echo "Detected PATCH version bump (default)"
+              fi
+              
+              VERSION="${MAJOR}.${MINOR}.${PATCH}"
+              echo "Auto-generated version: $VERSION"
+            fi
+          fi
+          
+          echo "version=$VERSION" >> $GITHUB_OUTPUT
+          echo "Final release version: $VERSION"
+          
+          # Also create/update the tag with proper version format
+          git tag -f "v${VERSION}"
+          git push -f origin "v${VERSION}"
+
+      - name: Update version in pom.xml
+        run: |
+          mvn versions:set -DnewVersion=${{ steps.extract_version.outputs.version }}
+          mvn versions:commit
+
+      - name: Build and Deploy Release to GitHub Packages
+        run: mvn clean deploy --settings .github-settings.xml
+        env:
+          GITHUB_USERNAME: ${{ github.actor }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Commit version changes
+        run: |
+          git add pom.xml
+          git commit -m "Release version ${{ steps.extract_version.outputs.version }}" || echo "No changes to commit"
+          git push origin HEAD:main || echo "Failed to push to main"
+
+      - name: Create next SNAPSHOT version
+        run: |
+          # Parse current version and increment patch version
+          VERSION="${{ steps.extract_version.outputs.version }}"
+          IFS='.' read -ra VERSION_PARTS <<< "$VERSION"
+          MAJOR="${VERSION_PARTS[0]}"
+          MINOR="${VERSION_PARTS[1]}"
+          PATCH="${VERSION_PARTS[2]}"
+          NEXT_PATCH=$((PATCH + 1))
+          NEXT_VERSION="${MAJOR}.${MINOR}.${NEXT_PATCH}-SNAPSHOT"
+          
+          echo "Next development version: $NEXT_VERSION"
+          mvn versions:set -DnewVersion=$NEXT_VERSION
+          mvn versions:commit
+
+      - name: Commit SNAPSHOT version
+        run: |
+          git add pom.xml
+          git commit -m "Prepare for next development iteration" || echo "No changes to commit"
+          git push origin HEAD:develop || echo "Failed to push to develop"
+
+      - name: Upload release artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: release-artifacts
+          path: |
+            **/target/*.jar
+          retention-days: 30
+
