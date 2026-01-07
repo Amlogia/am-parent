@@ -34,7 +34,7 @@
         <spring.security.test.version>6.4.1</spring.security.test.version>
 
         <!-- API Documentation -->
-        <springdoc.openapi.version>2.6.0</springdoc.openapi.version>
+        <springdoc.openapi.version>2.7.0</springdoc.openapi.version>
 
         <!-- Database -->
         <postgres.version>42.7.4</postgres.version>
