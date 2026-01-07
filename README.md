@@ -46,7 +46,7 @@ To use this parent POM in your projects:
 <parent>
     <groupId>com.af</groupId>
     <artifactId>af-parent</artifactId>
-    <version>0.1.0-SNAPSHOT</version>
+    <version>1.0.0-SNAPSHOT</version>
 </parent>
 ```
 
