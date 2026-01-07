@@ -55,7 +55,7 @@
         <maven.compiler.plugin.version>3.14.1</maven.compiler.plugin.version>
         <jacoco.plugin.version>0.8.12</jacoco.plugin.version>
         <gitflow.plugin.version>1.21.0</gitflow.plugin.version>
-
+        <spring.boot.plugin.enable>false</spring.boot.plugin.enable>
         <!-- Build Properties -->
         <build.timestamp>${maven.build.timestamp}</build.timestamp>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
@@ -305,7 +305,10 @@
         <profile>
             <id>spring-boot</id>
             <activation>
-                <activeByDefault>true</activeByDefault>
+                <property>
+                    <name>spring.boot.plugin.enable</name>
+                    <value>!false</value>
+                </property>
             </activation>
             <build>
                 <plugins>
