@@ -305,17 +305,21 @@
         <profile>
             <id>spring-boot</id>
             <activation>
-                <activeByDefault>false</activeByDefault>
+                <activeByDefault>true</activeByDefault>
             </activation>
             <build>
                 <plugins>
                     <plugin>
                         <groupId>org.springframework.boot</groupId>
                         <artifactId>spring-boot-maven-plugin</artifactId>
+                        <configuration>
+                            <mainClass>${spring.boot.main.class}</mainClass>
+                        </configuration>
                         <executions>
                             <execution>
                                 <goals>
                                     <goal>build-info</goal>
+                                    <goal>repackage</goal>
                                 </goals>
                             </execution>
                         </executions>
