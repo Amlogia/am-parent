@@ -6,7 +6,7 @@
 
     <groupId>com.af</groupId>
     <artifactId>af-parent</artifactId>
-    <version>1.0.1</version>
+    <version>1.0.2-SNAPSHOT</version>
     <packaging>pom</packaging>
     <name>Keystone Parent</name>
     <description>Project KeyStone Parent POM</description>
