@@ -6,7 +6,7 @@
 
     <groupId>com.af</groupId>
     <artifactId>af-parent</artifactId>
-    <version>1.0.1-SNAPSHOT</version>
+    <version>1.0.2-SNAPSHOT</version>
     <packaging>pom</packaging>
     <name>Keystone Parent</name>
     <description>Project KeyStone Parent POM</description>
@@ -14,7 +14,7 @@
     <parent>
         <groupId>org.springframework.boot</groupId>
         <artifactId>spring-boot-starter-parent</artifactId>
-        <version>3.5.4</version>
+        <version>3.5.10</version>
         <relativePath/>
     </parent>
 
@@ -34,7 +34,7 @@
         <spring.security.test.version>6.4.1</spring.security.test.version>
 
         <!-- API Documentation -->
-        <springdoc.openapi.version>2.7.0</springdoc.openapi.version>
+        <springdoc.openapi.version>2.8.15</springdoc.openapi.version>
 
         <!-- Database -->
         <postgres.version>42.7.4</postgres.version>
