@@ -4,12 +4,12 @@
          xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
     <modelVersion>4.0.0</modelVersion>
 
-    <groupId>com.af</groupId>
-    <artifactId>af-parent</artifactId>
+    <groupId>com.am</groupId>
+    <artifactId>am-parent</artifactId>
     <version>1.0.3-SNAPSHOT</version>
     <packaging>pom</packaging>
-    <name>Keystone Parent</name>
-    <description>Project KeyStone Parent POM</description>
+    <name>Digisigin Parent</name>
+    <description>Project Digisign Parent POM</description>
 
     <parent>
         <groupId>org.springframework.boot</groupId>
@@ -63,8 +63,8 @@
         <jacocoArgLine/>
     </properties>
     <scm>
-        <connection>scm:git@github.com:Aurora-Forge-Interactive/af-parent.git</connection>
-        <developerConnection>scm:git:git@github.com:Aurora-Forge-Interactive/af-parent.git</developerConnection>
+        <connection>scm:git:https://github.com/Amlogia/am-parent.git</connection>
+        <developerConnection>scm:git:https://github.com/Amlogia/am-parent.git</developerConnection>
         <tag>HEAD</tag>
     </scm>
 
@@ -72,7 +72,7 @@
         <repository>
             <id>github</id>
             <name>GitHub Packages</name>
-            <url>https://maven.pkg.github.com/Aurora-Forge-Interactive/af-parent</url>
+            <url>https://maven.pkg.github.com/Amlogia/am-parent</url>
         </repository>
     </distributionManagement>
 
